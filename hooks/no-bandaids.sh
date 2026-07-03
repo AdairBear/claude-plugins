@@ -111,8 +111,7 @@ VIOLATIONS=""
 
 case "$LANG" in
   typescript)
-    check "as-any"        '\bas\s+any\b' \
-      "'as any' detected. Use a type guard, satisfies, or fix the type at its source."
+    # Rules that apply to ALL TypeScript/JavaScript files, including tests.
     check "double-cast"   '\bas\s+unknown\s+as\b' \
       "'as unknown as T' detected. Use a type guard to narrow unknown to T."
     if is_rule_enabled "ts-suppress"; then
@@ -126,14 +125,22 @@ case "$LANG" in
     fi
     check "eslint-ts-disable" '//\s*eslint-disable.*@typescript-eslint' \
       "eslint-disable for @typescript-eslint rule detected. Fix the type."
-    check "non-null-assertion" '\w+!\.\w+|\w+!\[' \
-      "Non-null assertion (!) detected. Use optional chaining (?.) with a null guard."
-    check "underscore-unused" 'catch\s*\(\s*_\w+\)|const\s+_\w+\s*=\s*await|,\s*_\w+\s*[:\)]' \
-      "Underscore-prefixed unused variable detected. Remove it. For catch blocks, use catch {} (TS 5.x optional catch binding)."
     check "any-param" '\(\s*\w+\s*:\s*any\s*[,\)]' \
       "Parameter typed as 'any' detected. Define an interface. Use React.ChangeEvent<T>, useLocalSearchParams<T>, etc."
-    check "return-assertion" 'return\s+.*\bas\s+[A-Z]\w+' \
-      "Return type assertion detected. Use satisfies, a type guard, or annotate the function return type."
+
+    # Strict rules — skipped in test files, mirroring the Rust/Swift/Kotlin/Go
+    # branches below. Casts, non-null assertions, and unused-binding shortcuts on
+    # fixtures/mocks are legitimate in tests and must not block a test-file edit.
+    if [[ "$IS_TEST_FILE" == "false" ]]; then
+      check "as-any"        '\bas\s+any\b' \
+        "'as any' detected. Use a type guard, satisfies, or fix the type at its source."
+      check "non-null-assertion" '\w+!\.\w+|\w+!\[' \
+        "Non-null assertion (!) detected. Use optional chaining (?.) with a null guard."
+      check "underscore-unused" 'catch\s*\(\s*_\w+\)|const\s+_\w+\s*=\s*await|,\s*_\w+\s*[:\)]' \
+        "Underscore-prefixed unused variable detected. Remove it. For catch blocks, use catch {} (TS 5.x optional catch binding)."
+      check "return-assertion" 'return\s+.*\bas\s+[A-Z]\w+' \
+        "Return type assertion detected. Use satisfies, a type guard, or annotate the function return type."
+    fi
     ;;
   python)
     check "type-ignore"     'type:\s*ignore'          "Fix the type error instead of ignoring it."
