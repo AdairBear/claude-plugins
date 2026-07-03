@@ -17,6 +17,7 @@ const typescriptRules: Rule[] = [
     message:
       "'as any' detected. Use a type guard, satisfies, or fix the type at its source.",
     languages: ["typescript"],
+    nonTestOnly: true,
   },
   {
     name: "double-cast",
@@ -58,6 +59,7 @@ const typescriptRules: Rule[] = [
     message:
       "Non-null assertion (!) detected. Use optional chaining (?.) with a null guard.",
     languages: ["typescript"],
+    nonTestOnly: true,
   },
   {
     name: "underscore-unused",
@@ -66,6 +68,7 @@ const typescriptRules: Rule[] = [
     message:
       "Underscore-prefixed unused variable detected. Remove it. For catch blocks, use catch {} (TS 5.x optional catch binding).",
     languages: ["typescript"],
+    nonTestOnly: true,
   },
   {
     name: "any-param",
@@ -82,6 +85,7 @@ const typescriptRules: Rule[] = [
     message:
       "Return type assertion detected. Use satisfies, a type guard, or annotate the function return type.",
     languages: ["typescript"],
+    nonTestOnly: true,
   },
   {
     name: "hidden-any-generic",

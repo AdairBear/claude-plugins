@@ -204,6 +204,23 @@ test("test file catches @ts-ignore", () => {
   assertViolation("/src/__tests__/app.test.tsx", "// @ts-ignore\nconst x = 1;", "ts-suppress");
 });
 
+test("test file skips as-any / non-null / underscore / return-assertion", () => {
+  // These four strict rules are nonTestOnly — casts and non-null assertions on
+  // mocks/fixtures are legitimate in tests (parity with Rust/Swift/Kotlin/Go).
+  const p = "/src/__tests__/app.test.tsx";
+  assertNoViolations(p, "const x = mock as any;");
+  assertNoViolations(p, "const v = obj!.value;");
+  assertNoViolations(p, "const _result = await fetch();");
+  assertNoViolations(p, "return data as UserData;");
+});
+
+test("non-test file still catches those four rules", () => {
+  assertViolation("/src/app.tsx", "const x = mock as any;", "as-any");
+  assertViolation("/src/app.tsx", "const v = obj!.value;", "non-null-assertion");
+  assertViolation("/src/app.tsx", "const _result = await fetch();", "underscore-unused");
+  assertViolation("/src/app.tsx", "return data as UserData;", "return-assertion");
+});
+
 test(".css file returns no violations", () => {
   const result = validateCode("/styles/global.css", "@tailwind base;");
   assert(result.passed, "CSS files should pass no-bandaids");
